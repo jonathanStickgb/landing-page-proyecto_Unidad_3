@@ -44,7 +44,9 @@
 - **Propuesta de valor y testimonios** con tres beneficios, características de la acreditación y comentarios de la comunidad.
 - **Registro de acreditación gratuita** mediante formulario modal con validación, **autoguardado en `localStorage`** (claves `lp_jai2026_*`), restauración al recargar, **envío real por POST a Formspree**, limpieza del borrador tras enviar y mensaje de agradecimiento para el usuario ya convertido.
 - **Aviso legal** de tratamiento de datos (Ley 1581 de 2012) y pie de página con contacto.
-- **Panel de gestión de acreditaciones** (búsqueda, check-in, edición y eliminación de registros) con persistencia local en `localStorage`.
+- **Panel de gestión de acreditaciones** (búsqueda, check-in, edición y eliminación de registros) conectado a la API y a la base de datos MariaDB, protegido con un token de administrador.
+- **Cuatro componentes propios en CSS y JavaScript puros** (generados con IA y documentados en [`docs/fase2-snippets-evidencia.md`](docs/fase2-snippets-evidencia.md)): estadísticas animadas (`lp-stats`), preguntas frecuentes en acordeón accesible (`lp-faq`), barra de cupos presenciales (`lp-cupos`) y barra de progreso de lectura con botón "volver arriba" (`lp-progress`, `lp-totop`). Cada uno es una IIFE con su propio *namespace* (`LPStats`, `LPFaq`, `LPCupos`, `LPScroll`).
+- **Sistema de diseño** con 19 *design tokens* CSS en `:root` y una convención de nombres `lp-[componente]__[elemento]--[modificador]` ([`docs/sistema-de-diseno.md`](docs/sistema-de-diseno.md)). Tailwind lee sus colores de esos mismos tokens, de modo que hay una sola fuente de verdad.
 - **Tema visual Java & IA:** fondo espresso (`#0a0705`), acentos naranja Java (`#f89820`) y verde IA (`#00e676`), y una malla decorativa inspirada en un IDE (`.bg-code-grid`).
 - **Diseño responsive** para móvil, tablet y escritorio.
 
@@ -96,9 +98,9 @@
 landing-page-proyecto_Unidad_3/
 ├── index.html          # Estructura de la landing (secciones y modales)
 ├── styles.css          # Variables de diseño, animaciones y estilos propios
-├── script.js           # Interactividad: animaciones, cuenta regresiva y registros
+├── script.js           # Interactividad: módulos con IIFE (LPModal, LPUi, LPForm, LPAdmin, LPStats, LPFaq, LPCupos, LPScroll)
 ├── images/             # Imágenes del hero y de los ponentes
-├── docs/               # Recursos de documentación (captura del README)
+├── docs/               # Documentación: sistema de diseño, evidencia de los snippets y captura del README
 ├── api/                # API REST (Node.js + MariaDB) que guarda los registros
 ├── docs/db/            # Esquema MariaDB y scripts de instalación (no se ejecutan en GitHub Pages)
 ├── LICENSE
@@ -161,7 +163,7 @@ Guía paso a paso del despliegue: [`api/README.md`](api/README.md#despliegue-act
 
 Puedes reutilizar esta landing para otro evento cambiando estos puntos:
 
-1. **Colores:** edita las variables de `:root` en `styles.css` y el bloque `tailwind.config` dentro de `<head>` en `index.html`.
+1. **Colores:** edita las variables de `:root` en `styles.css`. El bloque `tailwind.config` de `index.html` lee esos mismos tokens, así que no hay que repetir los valores.
    ```css
    :root {
      --bg-espresso: #0a0705;        /* fondo principal */

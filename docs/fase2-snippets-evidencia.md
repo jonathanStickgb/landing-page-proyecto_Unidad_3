@@ -97,7 +97,7 @@ explicaciones largas. Al final, lista los tokens var(--…) que usaste.
 > **Pendiente:** captura de la consola (F12 → Console) en un navegador normal, tras cargar la página con el snippet integrado.
 
 ### 4. Verificación de sistema (≥ 3 tokens)
-Usa **12** de los 15 tokens definidos en la Fase 1 (lista arriba). No contiene ningún valor de color escrito a mano.
+Usa **12** de los 19 tokens definidos en la Fase 1 (lista arriba). No contiene ningún valor de color escrito a mano.
 
 ---
 
@@ -203,7 +203,7 @@ explicaciones largas. Al final, lista los tokens var(--…) que usaste.
 > **Pendiente:** captura de la consola (F12 → Console) en un navegador normal, tras cargar la página con el snippet integrado.
 
 ### 4. Verificación de sistema (≥ 3 tokens)
-Usa **12** de los 15 tokens definidos en la Fase 1: `--bg-card`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. No contiene ningún valor de color escrito a mano.
+Usa **12** de los 19 tokens definidos en la Fase 1: `--bg-card`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. No contiene ningún valor de color escrito a mano.
 
 ---
 ## Snippet 3 · Barra de cupos (`.lp-cupos`)
@@ -330,7 +330,7 @@ para que coincida (7 de 450 → "1 %").
 > **Pendiente:** captura de la consola (F12 → Console) en un navegador normal, tras cargar la página con el snippet integrado.
 
 ### 4. Verificación de sistema (≥ 3 tokens)
-Usa **14** de los 15 tokens de la Fase 1: `--bg-card`, `--bg-card-elevated`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-bg-alt`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. Además define una variable local, `--lp-cupos-pct`, que no es un token de diseño. No contiene ningún color escrito a mano.
+Usa **14** de los 19 tokens de la Fase 1: `--bg-card`, `--bg-card-elevated`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-bg-alt`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. Además define una variable local, `--lp-cupos-pct`, que no es un token de diseño. No contiene ningún color escrito a mano.
 
 ---
 ## Snippet 4 · Progreso de lectura y botón "subir" (`.lp-progress`, `.lp-totop`)
@@ -454,7 +454,7 @@ explicaciones largas. Al final, lista los tokens var(--…) que usaste.
 > **Pendiente:** captura de la consola (F12 → Console) en un navegador normal, tras cargar la página con el snippet integrado.
 
 ### 4. Verificación de sistema (≥ 3 tokens)
-Usa **6** de los 15 tokens de la Fase 1: `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-java-orange`, `--spacing-base` y `--transition-speed`. Además define una variable local, `--lp-progress-pct`, que no es un token de diseño. No contiene ningún color escrito a mano.
+Usa **6** de los 19 tokens de la Fase 1: `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-java-orange`, `--spacing-base` y `--transition-speed`. Además define una variable local, `--lp-progress-pct`, que no es un token de diseño. No contiene ningún color escrito a mano.
 
 ---
 

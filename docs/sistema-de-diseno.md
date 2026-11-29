@@ -10,7 +10,7 @@ El sistema define el lenguaje visual y técnico compartido por toda la landing. 
 
 ## 1. Design tokens
 
-Definidos como *custom properties* CSS en `:root`. Son **15**, con su valor real.
+Definidos como *custom properties* CSS en `:root`. Son **19**, con su valor real. Los cuatro tokens de texto y de acento claro (`--color-text-soft`, `--color-text-faint`, `--color-text-bright` y `--color-java-orange-light`) se añadieron en la revisión final del proyecto (entregable 3.4) al sustituir los colores escritos a mano en `index.html`.
 
 | Token | Valor | Uso |
 |---|---|---|
@@ -23,6 +23,10 @@ Definidos como *custom properties* CSS en `:root`. Son **15**, con su valor real
 | `--color-java-blue` | `#5382a1` | Acento terciario, usado en etiquetas y detalles informativos. |
 | `--color-text-main` | `#fbf7f2` | Texto principal sobre fondo oscuro. |
 | `--color-text-muted` | `#c4b5a5` | Texto secundario, descripciones y párrafos largos. |
+| `--color-text-soft` | `#d1c2b2` | Texto de párrafos del hero, etiquetas de formulario y filas de tabla, un tono más claro que el texto secundario. |
+| `--color-text-faint` | `#a8998a` | Texto terciario: etiquetas en mayúsculas, unidades de la cuenta regresiva y datos de apoyo. |
+| `--color-text-bright` | `#f4efe8` | Color de texto base del `<body>`, del logotipo y del botón del menú móvil. |
+| `--color-java-orange-light` | `#ffaa3b` | Variante clara del naranja: estado *hover* de los botones de acción y tramo intermedio del degradado del título. |
 | `--color-border` | `rgba(248,152,32,.18)` | Borde sutil de tarjetas y separadores de sección. |
 | `--font-heading` | `'Plus Jakarta Sans', system-ui, sans-serif` | Títulos y texto de lectura. |
 | `--font-mono` | `'JetBrains Mono', ui-monospace, monospace` | Etiquetas, tickets, código y detalles "de editor". |
@@ -104,6 +108,10 @@ TOKENS DISPONIBLES (ya definidos en :root; no los redefinas)
 --color-java-blue: #5382a1      acento terciario
 --color-text-main: #fbf7f2      texto principal
 --color-text-muted: #c4b5a5     texto secundario
+--color-text-soft: #d1c2b2      texto de lectura sobre tarjetas
+--color-text-faint: #a8998a     texto terciario y notas
+--color-text-bright: #f4efe8    texto destacado
+--color-java-orange-light: #ffaa3b  naranja claro (hover)
 --color-border: rgba(248,152,32,.18)  bordes sutiles
 --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif
 --font-mono: 'JetBrains Mono', ui-monospace, monospace
@@ -130,4 +138,4 @@ Los 4 componentes son funcionalmente distintos y no repiten ninguno que ya exist
 | 3 | Barra de cupos | Conversión | Barra de progreso de acreditaciones frente a la capacidad, con un llamado a registrarse. | `.lp-cupos` | IIFE `LPCupos` |
 | 4 | Progreso de lectura y botón "subir" | Navegación / utilidad | Barra fija que indica cuánto se ha leído la página y botón para volver arriba. | `.lp-progress` y `.lp-totop` | IIFE `LPScroll` |
 
-**Nota sobre Tailwind.** El resto de la landing usa Tailwind por CDN. Los 4 snippets **no lo usan**: están escritos en CSS puro con los tokens, para cumplir la restricción "sin frameworks" y mantenerse independientes del resto.
+**Nota sobre Tailwind.** El resto de la landing usa Tailwind por CDN para la maquetación. Los 4 snippets **no lo usan**: están escritos en CSS puro con los tokens, para cumplir la restricción "sin frameworks" y mantenerse independientes del resto. Además, los colores de Tailwind (`java-orange`, `ai-green`, `espresso`, `soft`, `faint`…) no son valores propios: la configuración de `index.html` los lee de estos mismos tokens con `color-mix(in srgb, var(--token) …)`, que conserva los modificadores de opacidad (`border-java-orange/30`). Así existe **una sola fuente de verdad** para los colores y la paleta se cambia en un único lugar.
