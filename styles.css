@@ -136,6 +136,16 @@ body {
 @media (min-width: 1024px) { .lp-stats__list { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .lp-stats__item { transition: none; } .lp-stats__item:hover { transform: none; } }
 
+/* ---------- Snippet 4 · Progreso de lectura y botón "subir" (lp-progress, lp-totop) ---------- */
+/* z-index: la barra (51) queda sobre la navegación fija (50); el botón (40) queda bajo los modales (50). */
+.lp-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 51; pointer-events: none; }
+.lp-progress__bar { width: calc(var(--lp-progress-pct, 0) * 1%); height: 100%; background: linear-gradient(90deg, var(--color-java-orange), var(--color-ai-green)); }
+.lp-totop { position: fixed; right: var(--spacing-base); bottom: calc(var(--spacing-base) + env(safe-area-inset-bottom, 0px)); z-index: 40; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--bg-espresso); background: var(--color-java-orange); border: 0; border-radius: max(var(--border-radius), 50%); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(0.5rem); transition: opacity var(--transition-speed), transform var(--transition-speed), box-shadow var(--transition-speed), visibility var(--transition-speed); }
+.lp-totop--visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.lp-totop--visible:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px var(--color-java-orange); }
+.lp-totop__icon { width: 1.25rem; height: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .lp-totop { transition: none; } .lp-totop--visible:hover { transform: none; } }
+
 /* ---------- Snippet 3 · Barra de cupos (lp-cupos) ---------- */
 .lp-cupos { padding: calc(var(--spacing-base) * 3) 0; background: var(--color-bg-alt); border-bottom: 1px solid var(--color-border); }
 .lp-cupos__inner { padding: 0 var(--spacing-base); }

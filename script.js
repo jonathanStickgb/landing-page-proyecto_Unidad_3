@@ -702,6 +702,61 @@ const LPStats = (() => {
   return { init };
 })();
 
+/* ---------- LPScroll (Snippet 4): progreso de lectura y botón "volver arriba" ---------- */
+const LPScroll = (() => {
+  'use strict';
+  const TOTOP_THRESHOLD = 400; // px de scroll a partir de los cuales aparece el botón
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  let bar = null;
+  let totop = null;
+  let ticking = false; // una sola actualización por cuadro
+
+  // Porcentaje recorrido: 0 si la página no tiene scroll, nunca NaN/Infinity y siempre entre 0 y 100
+  function readPercent() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    if (!(scrollable > 0)) return 0;
+    const percent = (window.scrollY / scrollable) * 100;
+    return Number.isFinite(percent) ? clamp(percent, 0, 100) : 0;
+  }
+
+  function update() {
+    ticking = false;
+    bar.style.setProperty('--lp-progress-pct', readPercent().toFixed(2));
+    const show = window.scrollY > TOTOP_THRESHOLD;
+    totop.classList.toggle('lp-totop--visible', show);
+    totop.inert = !show; // oculto: fuera del tabulador y sin leerse
+  }
+
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  }
+
+  function goTop() {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    // El foco pasa al inicio de la página: el botón se oculta al llegar arriba
+    const start = document.getElementById('inicio');
+    if (start) {
+      if (!start.hasAttribute('tabindex')) start.setAttribute('tabindex', '-1');
+      start.focus({ preventScroll: true });
+    }
+  }
+
+  function init() {
+    bar = document.querySelector('.lp-progress__bar');
+    totop = document.querySelector('.lp-totop');
+    if (!bar || !totop) return;
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    totop.addEventListener('click', goTop);
+    update();
+  }
+
+  return { init };
+})();
+
 /* ---------- LPCupos (Snippet 3): barra de progreso de cupos presenciales ---------- */
 const LPCupos = (() => {
   'use strict';
@@ -815,6 +870,7 @@ const LPFaq = (() => {
     LPUi.init();
     LPStats.init();
     LPCupos.init();
+    LPScroll.init();
     LPFaq.init();
     LPForm.init();
     LPAdmin.init();

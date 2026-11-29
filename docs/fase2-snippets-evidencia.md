@@ -333,4 +333,134 @@ para que coincida (7 de 450 → "1 %").
 Usa **14** de los 15 tokens de la Fase 1: `--bg-card`, `--bg-card-elevated`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-bg-alt`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. Además define una variable local, `--lp-cupos-pct`, que no es un token de diseño. No contiene ningún color escrito a mano.
 
 ---
-## Snippet 4 · Progreso de lectura y botón "subir" (`.lp-progress`, `.lp-totop`) — pendiente
+## Snippet 4 · Progreso de lectura y botón "subir" (`.lp-progress`, `.lp-totop`)
+
+| Dato | Valor |
+|---|---|
+| Tipo | Navegación / utilidad |
+| Ubicación | Al final del `<body>`, justo antes de `<script src="script.js">` (elementos `position: fixed`) |
+| Archivos | `index.html` (HTML) · `styles.css` (bloque "Snippet 4") · `script.js` (`LPScroll`) |
+
+### 1. Prompt CREDA (textual, tal como se envió)
+
+```text
+CONTEXTO
+Sigo construyendo la landing page del evento "Java & AI Day Boyacá 2026"
+(UPTC Tunja, 4 y 5 de diciembre de 2026). La página es larga: tiene inicio,
+razones para asistir, estadísticas, ponentes, agenda, alianzas, equipo,
+testimonios, cupos, preguntas frecuentes, aviso legal y un panel de
+administrador, con una barra de navegación fija arriba. Necesito un componente de
+NAVEGACIÓN / UTILIDAD con dos piezas: (1) una barra fina de progreso de lectura
+fija en el borde superior, que indique cuánto de la página se ha recorrido, y
+(2) un botón flotante "volver arriba" que aparece al avanzar y devuelve al inicio.
+Se insertarán al final del <body>, justo antes de la etiqueta <script>.
+
+ROL
+Actúa como ingeniero front-end senior especialista en HTML5, CSS3 y JavaScript
+ES6+ sin frameworks, con experiencia en rendimiento de eventos de scroll y en
+accesibilidad de controles flotantes.
+
+ESTILO VISUAL
+Tema oscuro con estética de editor de código. La barra de progreso mide 3px de
+alto, ocupa el ancho completo en el borde superior y su relleno es un degradado de
+var(--color-java-orange) a var(--color-ai-green); la pista queda transparente. El
+botón es un círculo de 2.75rem con fondo var(--color-java-orange), icono de flecha
+hacia arriba en var(--bg-espresso), esquinas con var(--border-radius) máximo
+(circular), separado de los bordes por var(--spacing-base). Aparece con
+desvanecimiento y desplazamiento corto usando var(--transition-speed). Al pasar el
+cursor sube 2px y gana una sombra con var(--color-java-orange). No uses ningún
+color escrito a mano.
+
+DETALLES TÉCNICOS
+- HTML: <div class="lp-progress" aria-hidden="true"> con un hijo
+  <div class="lp-progress__bar"> (es decorativo: no uses role="progressbar" porque
+  los lectores de pantalla anunciarían cada cambio de scroll) y un
+  <button type="button" class="lp-totop" aria-label="Volver al inicio de la página">
+  con un icono SVG en línea (aria-hidden="true", currentColor).
+- Nombres de clase con la convención lp-[componente]__[elemento]--[modificador]
+  (ej.: lp-progress__bar, lp-totop--visible, lp-totop__icon).
+- Ambos elementos son position: fixed. La barra debe quedar por encima de la barra
+  de navegación fija, y el botón por debajo de los modales y ventanas emergentes de
+  la página (usa z-index sin invadirlos). Respeta el área segura de móviles con
+  env(safe-area-inset-bottom).
+- JavaScript en una IIFE con namespace LPScroll y 'use strict'. UN solo listener de
+  scroll (y uno de resize), ambos con { passive: true }, y limitados con
+  requestAnimationFrame (una actualización por cuadro, con una bandera para no
+  encolar varias).
+- El porcentaje = scrollTop / (alturaTotal − alturaVentana). Controla que, si la
+  página no tiene desplazamiento (denominador 0 o negativo), el resultado sea 0 y
+  nunca NaN ni Infinity, y que quede siempre entre 0 y 100. El ancho de la barra se
+  controla con la custom property local --lp-progress-pct leída en el CSS con
+  calc(), sin tocar estilos inline distintos de esa variable.
+- El botón aparece (modificador lp-totop--visible) cuando el scroll supera 400 px,
+  y desaparece al volver por debajo. Cuando NO es visible debe estar fuera del
+  orden de tabulación y no leerse (usa inert, o visibility: hidden más tabindex).
+- Al pulsarlo: window.scrollTo({ top: 0 }) con behavior "smooth", salvo que el
+  usuario tenga prefers-reduced-motion, y entonces "auto". Después mueve el foco al
+  inicio de la página para no dejarlo en un botón que se oculta.
+- Sin JavaScript, el botón no debe mostrarse y la barra queda en 0 sin romper el
+  diseño. Debe funcionar con teclado (Enter y Espacio) y mostrar un foco visible.
+- Sin librerías, sin Tailwind, sin CDN, sin variables globales ni onclick inline.
+  No debe provocar desplazamiento horizontal ni saltos de diseño. La consola debe
+  quedar sin errores ni advertencias.
+
+ACCIÓN
+Genera ambos elementos con estos valores:
+  Umbral de aparición del botón: 400 px de scroll
+  Alto de la barra: 3px
+  Etiqueta accesible del botón: "Volver al inicio de la página"
+Entrega tres bloques de código separados y etiquetados (HTML, CSS y JS), sin
+explicaciones largas. Al final, lista los tokens var(--…) que usaste.
+```
+
+### 2. Registro del ciclo AVIA
+
+**A — Analizar (antes de ejecutar).**
+- *Capas (`z-index`):* la navegación fija y los tres modales de la página usan el mismo `z-50`. Por eso el botón va en `z-index: 40` (bajo los modales) y la barra en `51` (sobre la navegación). Consecuencia aceptada: la barra, de 3 px, también queda visible sobre el fondo oscuro de un modal abierto.
+- *Accesibilidad:* la barra es decorativa (`aria-hidden="true"`, sin `role="progressbar"`). El botón es un `<button>` nativo con `aria-label`; su icono SVG lleva `aria-hidden`. Oculto, el botón tiene `inert` (también en el HTML inicial) y `visibility: hidden`.
+- *Rendimiento:* un solo listener de scroll y uno de resize, ambos pasivos, y limitados con `requestAnimationFrame` y una bandera (`ticking`).
+- *Casos límite del porcentaje:* se comprueba `scrollable > 0`, que el resultado sea finito y se acota entre 0 y 100 (rebotes de scroll en móviles).
+- *Sin JavaScript:* el botón queda oculto por CSS y la barra en 0.
+- *Redondeo:* no hay valores mostrados al usuario, así que no aplica el problema de redondeo del snippet 3.
+
+**V — Verificar (ejecución).**
+- `node --check script.js`: sin errores. Consola de DevTools: **sin errores**. Sin desplazamiento horizontal.
+- Capas medidas: barra 51 · navegación 50 · modales 50 · botón 40.
+- Se simuló el scroll (el navegador integrado de la prueba no desplaza la página) sobre una página de 7315 px y una ventana de 800 px:
+
+| Scroll | Porcentaje | Botón |
+|---|---|---|
+| 0 | 0,00 | oculto, `inert` |
+| 400 | 6,14 | oculto |
+| 401 | 6,16 | **visible**, enfocable |
+| mitad (3258) | 50,01 | visible |
+| final (6515) | 100,00 | visible |
+| rebote por encima (+300) | 100,00 (acotado) | visible |
+| rebote negativo (−50) | 0,00 (acotado) | oculto |
+| página sin scroll | 0,00 (sin NaN ni Infinity) | oculto |
+| denominador 0 | 0,00 | oculto |
+
+- 50 eventos de scroll seguidos producen **1** actualización.
+- Clic: `scrollTo({ top: 0, behavior: "smooth" })` y el foco pasa a `#inicio` (que recibe `tabindex="-1"`). Con `prefers-reduced-motion` el comportamiento es `"auto"`.
+- Aspecto del botón (con las transiciones desactivadas): `44×44 px`, circular (`max(16px, 50%)`), a `24px` de los bordes, fondo `rgb(248,152,32)` y flecha `rgb(10,7,5)`.
+- **Hallazgo que resultó ser del entorno:** al medirlo con transiciones activas, el botón visible aparecía con `visibility: hidden`. No era un fallo del CSS: este navegador integrado no avanza las transiciones; con la transición desactivada el botón sale `visible` y con `opacity: 1`.
+- **Limitaciones:** el desplazamiento y las transiciones reales no pudieron verse en el navegador integrado. Enter y Espacio no se simularon porque los eventos de teclado sintéticos no activan un `<button>`; funcionan de forma nativa en un navegador normal. Debe confirmarse a ojo.
+
+**I — Intervenir.** No hubo errores de código que corregir, por lo que **no se necesitaron prompts de corrección** en este snippet.
+
+**A — Ajustar el prompt base.** Sin cambios necesarios. El ajuste del snippet 3 (definir qué se muestra con datos inválidos) ya estaba incorporado en este prompt y se cumplió: el porcentaje nunca da NaN ni Infinity.
+
+### 3. Verificación de integración (captura de DevTools)
+> **Pendiente:** captura de la consola (F12 → Console) en un navegador normal, tras cargar la página con el snippet integrado.
+
+### 4. Verificación de sistema (≥ 3 tokens)
+Usa **6** de los 15 tokens de la Fase 1: `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-java-orange`, `--spacing-base` y `--transition-speed`. Además define una variable local, `--lp-progress-pct`, que no es un token de diseño. No contiene ningún color escrito a mano.
+
+---
+
+## Pendientes de la estudiante antes de entregar
+1. Capturas de DevTools (consola sin errores) de cada snippet, en un navegador normal.
+2. Confirmar a ojo las animaciones: contadores (1), despliegue del acordeón (2), barra de cupos (3), barra de progreso y botón "subir" (4).
+3. Actualizar `data-registrados` del snippet 3 con el número real de cupos reservados.
+4. Medir Lighthouse Performance (objetivo: ≥ 65).
+5. Confirmar con el profesor los nombres de las etiquetas CREDA y las etapas AVIA.
