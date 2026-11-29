@@ -13,6 +13,10 @@
   --color-java-blue: #5382a1;
   --color-text-main: #fbf7f2;
   --color-text-muted: #c4b5a5;
+  --color-text-soft: #d1c2b2;
+  --color-text-faint: #a8998a;
+  --color-text-bright: #f4efe8;
+  --color-java-orange-light: #ffaa3b;
   --color-border: rgba(248, 152, 32, 0.18);
   --color-bg-alt: #0d0906;
   --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
