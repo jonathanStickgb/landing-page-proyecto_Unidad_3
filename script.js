@@ -702,6 +702,67 @@ const LPStats = (() => {
   return { init };
 })();
 
+/* ---------- LPCupos (Snippet 3): barra de progreso de cupos presenciales ---------- */
+const LPCupos = (() => {
+  'use strict';
+  const NEAR_FULL = 90; // % a partir del cual se muestra "¡Últimos cupos!"
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toNumber = (value) => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+
+  // Lee y valida los datos: sin negativos, sin pasarse de la capacidad, sin dividir entre 0
+  function readData(section) {
+    const capacity = Math.max(0, toNumber(section.dataset.capacidad));
+    const reserved = Math.min(Math.max(0, toNumber(section.dataset.registrados)), capacity);
+    const percent = capacity > 0 ? (reserved / capacity) * 100 : 0;
+    return { capacity, reserved, percent };
+  }
+
+  function render(section, { capacity, reserved, percent }) {
+    const text = (key) => section.querySelector(`[data-cupos="${key}"]`);
+    const bar = section.querySelector('.lp-cupos__bar');
+    // Se muestra el porcentaje truncado: nunca se dice "90 %" si en realidad es 89,8 % (urgencia honesta)
+    const shownPercent = Math.floor(percent);
+    const nearFull = shownPercent >= NEAR_FULL;
+    if (text('registrados')) text('registrados').textContent = reserved;
+    if (text('porcentaje')) text('porcentaje').textContent = shownPercent + ' %';
+    if (text('mensaje')) {
+      text('mensaje').textContent = capacity === 0
+        ? 'Cupos por confirmar.' // dato de capacidad inválido: no afirmar que "quedan 0"
+        : nearFull
+          ? '¡Últimos cupos!'
+          : `Quedan ${capacity - reserved} cupos presenciales disponibles.`;
+    }
+    section.classList.toggle('lp-cupos--casi-lleno', nearFull);
+    bar.setAttribute('aria-valuemax', capacity);
+    bar.setAttribute('aria-valuenow', reserved);
+    bar.setAttribute('aria-label', `Cupos presenciales reservados: ${reserved} de ${capacity}`);
+  }
+
+  function init() {
+    const section = document.getElementById('cupos');
+    const fill = section && section.querySelector('.lp-cupos__fill');
+    if (!fill) return;
+    const data = readData(section);
+    render(section, data);
+    const finalValue = data.percent.toFixed(2);
+    // Sin animación (movimiento reducido o navegador antiguo): se muestra el valor final
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      fill.style.setProperty('--lp-cupos-pct', finalValue);
+      return;
+    }
+    fill.style.setProperty('--lp-cupos-pct', '0');
+    section.classList.add('lp-cupos--js'); // activa la transición del relleno
+    const observer = new IntersectionObserver((entries, obs) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      fill.style.setProperty('--lp-cupos-pct', finalValue);
+      obs.disconnect(); // una sola vez
+    }, { threshold: 0.4 });
+    observer.observe(section);
+  }
+
+  return { init };
+})();
+
 /* ---------- LPFaq (Snippet 2): acordeón accesible de preguntas frecuentes ---------- */
 const LPFaq = (() => {
   'use strict';
@@ -753,6 +814,7 @@ const LPFaq = (() => {
   document.addEventListener('DOMContentLoaded', () => {
     LPUi.init();
     LPStats.init();
+    LPCupos.init();
     LPFaq.init();
     LPForm.init();
     LPAdmin.init();

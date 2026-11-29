@@ -456,6 +456,25 @@
       </div>
     </section>
 
+    <!-- ================= SNIPPET 3 · BARRA DE CUPOS (lp-cupos) =================
+         ACTUALIZAR data-registrados con el número real de cupos presenciales reservados.
+         Consulta: SELECT COUNT(*) FROM mariab.attendees WHERE attendance_type='presencial' AND status<>'cancelado'; -->
+    <section class="lp-cupos" id="cupos" aria-labelledby="cupos-titulo" data-capacidad="450" data-registrados="7">
+      <div class="lp-cupos__inner">
+        <div class="lp-cupos__card">
+          <p class="lp-cupos__eyebrow">// CUPOS PRESENCIALES</p>
+          <h2 id="cupos-titulo" class="lp-cupos__title">Reserva tu cupo presencial</h2>
+          <p class="lp-cupos__count"><span class="lp-cupos__figure" data-cupos="registrados">7</span> de <span class="lp-cupos__figure">450</span> cupos reservados · <span class="lp-cupos__figure" data-cupos="porcentaje">1 %</span></p>
+          <div class="lp-cupos__bar" role="progressbar" aria-valuemin="0" aria-valuemax="450" aria-valuenow="7" aria-label="Cupos presenciales reservados: 7 de 450">
+            <div class="lp-cupos__fill" style="--lp-cupos-pct: 1.56"></div>
+          </div>
+          <p class="lp-cupos__message" data-cupos="mensaje">Quedan 443 cupos presenciales disponibles.</p>
+          <button type="button" class="lp-cupos__cta" data-open-modal="registerModal">Reservar mi cupo</button>
+          <p class="lp-cupos__note">También puedes asistir por streaming.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= SNIPPET 2 · PREGUNTAS FRECUENTES (lp-faq) ================= -->
     <section class="lp-faq" id="preguntas-frecuentes" aria-labelledby="preguntas-titulo">
       <div class="lp-faq__inner">

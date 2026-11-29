@@ -206,5 +206,131 @@ explicaciones largas. Al final, lista los tokens var(--…) que usaste.
 Usa **12** de los 15 tokens definidos en la Fase 1: `--bg-card`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. No contiene ningún valor de color escrito a mano.
 
 ---
-## Snippet 3 · Barra de cupos (`.lp-cupos`) — pendiente
+## Snippet 3 · Barra de cupos (`.lp-cupos`)
+
+| Dato | Valor |
+|---|---|
+| Tipo | Conversión (barra de progreso + llamada a la acción) |
+| Ubicación | Después de `#testimonios` y antes de `#preguntas-frecuentes` |
+| Archivos | `index.html` (HTML) · `styles.css` (bloque "Snippet 3") · `script.js` (`LPCupos`) |
+
+> **Dato que mantener.** `data-registrados` en `index.html` (hoy **7**) es el número de cupos presenciales reservados, indicado por la estudiante. Debe actualizarse con el valor real antes de publicar. Consulta: `SELECT COUNT(*) FROM mariab.attendees WHERE attendance_type='presencial' AND status<>'cancelado';`
+>
+> **Sobre el prompt.** En el prompt enviado, la `N` quedó literal en dos líneas (`data-registrados="N"` y "N de 450 cupos reservados"); la línea de ACCIÓN "Cupos reservados: 7" indicó el valor. Se tomó **N = 7**.
+
+### 1. Prompt CREDA (textual, tal como se envió)
+
+```text
+CONTEXTO
+Sigo construyendo la landing page del evento "Java & AI Day Boyacá 2026"
+(UPTC Tunja, 4 y 5 de diciembre de 2026, Auditorio Paraninfo San Jerónimo, con
+450 cupos presenciales y también modalidad streaming). La página ya tiene
+estadísticas (#estadisticas), preguntas frecuentes (#preguntas-frecuentes) y un
+modal de registro (#registerModal) que se abre con cualquier elemento que tenga
+el atributo data-open-modal="registerModal". Necesito un componente de
+CONVERSIÓN: una barra de progreso de cupos presenciales con un botón que invite a
+registrarse. Irá después de la sección #testimonios y antes de
+#preguntas-frecuentes. Su objetivo es generar urgencia honesta y llevar a la
+persona al formulario.
+
+ROL
+Actúa como ingeniero front-end senior especialista en HTML5, CSS3 y JavaScript
+ES6+ sin frameworks, con experiencia en componentes de conversión accesibles y en
+el rol ARIA progressbar.
+
+ESTILO VISUAL
+Tema oscuro con estética de editor de código. Fondo de la sección con
+var(--color-bg-alt); una tarjeta central con var(--bg-card), borde de 1px con
+var(--color-border), radio var(--border-radius) y padding basado en
+var(--spacing-base). El título en var(--font-heading) con var(--color-text-main);
+las cifras en var(--font-mono) con var(--color-java-orange); el texto de apoyo en
+var(--color-text-muted). La pista de la barra usa var(--bg-card-elevated) y el
+relleno un degradado de var(--color-java-orange) a var(--color-ai-green), con
+transición de var(--transition-speed) o más lenta. El botón de llamada a la acción
+usa var(--color-java-orange) de fondo. No uses ningún color escrito a mano.
+
+DETALLES TÉCNICOS
+- HTML semántico: <section class="lp-cupos" id="cupos" aria-labelledby="cupos-titulo">.
+  La barra tiene role="progressbar" con aria-valuemin="0", aria-valuemax (la
+  capacidad), aria-valuenow (los reservados) y aria-label descriptivo.
+- Nombres de clase con la convención lp-[componente]__[elemento]--[modificador]
+  (ej.: lp-cupos__bar, lp-cupos__fill, lp-cupos__cta, lp-cupos--casi-lleno).
+- Los datos salen de atributos data-* de la sección: data-capacidad="450" y
+  data-registrados="N". El JS calcula el porcentaje, valida los números (nunca
+  menos de 0 ni más de 100 %, y sin dividir entre 0) y actualiza los textos y los
+  atributos aria-valuenow.
+- Si el porcentaje es 90 % o más, agrega el modificador lp-cupos--casi-lleno y
+  cambia el mensaje a "¡Últimos cupos!". No uses urgencia falsa en otros casos.
+- El botón "Reservar mi cupo" debe tener data-open-modal="registerModal" (el
+  modal ya existe y escucha ese atributo por delegación; NO agregues otro
+  listener ni onclick). Debajo, una línea: "También puedes asistir por streaming."
+- Mobile-first: una columna en 375 px; la tarjeta se centra con un ancho máximo de
+  40rem.
+- JavaScript en una IIFE con namespace LPCupos y 'use strict'. El relleno se anima
+  de 0 al porcentaje UNA sola vez al entrar en pantalla, con IntersectionObserver,
+  y el ancho se controla con una custom property local (--lp-cupos-pct) leída en el
+  CSS con calc().
+- Sin JavaScript, el HTML debe mostrar el porcentaje correcto ya calculado (barra
+  y texto). Respeta prefers-reduced-motion (sin animación si está activo).
+- Sin librerías, sin Tailwind, sin CDN, sin variables globales ni onclick inline.
+  La consola debe quedar sin errores ni advertencias.
+
+ACCIÓN
+Genera el componente con estos datos:
+  Capacidad: 450 cupos presenciales
+  Cupos reservados: 7
+  Título: "Reserva tu cupo presencial"
+  Texto de la barra: "N de 450 cupos reservados" y el porcentaje
+  Botón: "Reservar mi cupo"
+Calcula tú el porcentaje correcto con el valor de N y escríbelo en el HTML.
+Entrega tres bloques de código separados y etiquetados (HTML, CSS y JS), sin
+explicaciones largas. Al final, lista los tokens var(--…) que usaste.
+```
+
+### 2. Registro del ciclo AVIA
+
+**A — Analizar (antes de ejecutar).**
+- *ARIA:* la barra usa `role="progressbar"` con `aria-valuemin/max/now` y `aria-label`, que el JS mantiene sincronizados con los datos.
+- *Datos:* se leen de `data-capacidad` y `data-registrados`; se validan (sin negativos, sin superar la capacidad, sin dividir entre 0).
+- *Botón:* usa `data-open-modal="registerModal"`, el mecanismo existente por delegación; no agrega listeners ni `onclick`.
+- *Animación:* la transición del relleno solo se activa con la clase `lp-cupos--js`; el ancho se controla con `--lp-cupos-pct`, una variable local del componente (no un token del sistema).
+- *Sospecha anotada:* el porcentaje mostrado y la regla del 90 % podrían usar valores distintos (redondeado frente a exacto). Se comprobó en la etapa siguiente.
+
+**V — Verificar (ejecución).**
+- `node --check script.js`: sin errores. Consola de DevTools: **sin errores**.
+- Orden en la página: `#testimonios` → `#cupos` → `#preguntas-frecuentes`.
+- Casos probados (con un sustituto de `IntersectionObserver`, porque el navegador integrado no pinta cuadros):
+
+| Entrada | Resultado inicial (antes de corregir) | Problema |
+|---|---|---|
+| 404 de 450 (89,8 %) | Texto "**90 %**" con el mensaje normal "Quedan 46 cupos…" | **Incoherencia:** el texto redondeaba hacia arriba, pero la regla de "últimos cupos" usaba el valor exacto. |
+| Capacidad 0 | "**Quedan 0 cupos** presenciales disponibles." | **Engañoso:** con un dato inválido afirmaba que no quedaban cupos. |
+
+- El resto de casos (7/450, 405/450, 450/450, 500/450, −5/450, "abc"/450) dieron resultados correctos desde el principio. El botón abrió el modal real de registro y no tiene `onclick` inline.
+
+**I — Intervenir.** Se aplicaron dos correcciones. El prompt de corrección fue el siguiente (aplicado por Claude en la misma sesión, a partir de su propio análisis, sin que la estudiante lo enviara como mensaje aparte):
+
+```text
+Corrige dos problemas del componente lp-cupos:
+(1) El porcentaje mostrado se redondea hacia arriba (404 de 450 = 89,8 % se ve
+    como "90 %"), pero la regla de "últimos cupos" usa el valor exacto. Muestra el
+    porcentaje truncado (Math.floor) y usa ese mismo valor para decidir el
+    modificador lp-cupos--casi-lleno, para que nunca se diga "90 %" sin serlo.
+(2) Con capacidad 0 o inválida, el mensaje dice "Quedan 0 cupos disponibles".
+    En ese caso muestra "Cupos por confirmar.".
+Mantén todo lo demás igual y actualiza el porcentaje escrito en el HTML estático
+para que coincida (7 de 450 → "1 %").
+```
+
+**Resultado tras corregir:** 404/450 → "89 %", mensaje normal; 405/450 → "90 %" y "¡Últimos cupos!"; capacidad 0 → "Cupos por confirmar."; 7/450 → "1 %" (también en el HTML sin JavaScript). Consola sin errores.
+
+**A — Ajustar el prompt base.** Para los siguientes componentes que muestran porcentajes o cantidades, el prompt debe indicar explícitamente: *"redondea siempre hacia abajo; nunca muestres un valor mayor que el real, y define qué se muestra cuando el dato es inválido."*
+
+### 3. Verificación de integración (captura de DevTools)
+> **Pendiente:** captura de la consola (F12 → Console) en un navegador normal, tras cargar la página con el snippet integrado.
+
+### 4. Verificación de sistema (≥ 3 tokens)
+Usa **14** de los 15 tokens de la Fase 1: `--bg-card`, `--bg-card-elevated`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-bg-alt`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. Además define una variable local, `--lp-cupos-pct`, que no es un token de diseño. No contiene ningún color escrito a mano.
+
+---
 ## Snippet 4 · Progreso de lectura y botón "subir" (`.lp-progress`, `.lp-totop`) — pendiente

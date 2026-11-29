@@ -136,6 +136,24 @@ body {
 @media (min-width: 1024px) { .lp-stats__list { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .lp-stats__item { transition: none; } .lp-stats__item:hover { transform: none; } }
 
+/* ---------- Snippet 3 · Barra de cupos (lp-cupos) ---------- */
+.lp-cupos { padding: calc(var(--spacing-base) * 3) 0; background: var(--color-bg-alt); border-bottom: 1px solid var(--color-border); }
+.lp-cupos__inner { padding: 0 var(--spacing-base); }
+.lp-cupos__card { display: grid; gap: var(--spacing-base); justify-items: center; max-width: 40rem; margin: 0 auto; padding: calc(var(--spacing-base) * 1.5) var(--spacing-base); text-align: center; background: var(--bg-card); border: 1px solid var(--color-border); border-radius: var(--border-radius); }
+.lp-cupos__eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--color-ai-green); }
+.lp-cupos__title { font-family: var(--font-heading); font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; color: var(--color-text-main); }
+.lp-cupos__count { font-size: 0.9375rem; color: var(--color-text-muted); }
+.lp-cupos__figure { font-family: var(--font-mono); font-weight: 700; color: var(--color-java-orange); }
+.lp-cupos__bar { width: 100%; height: 0.75rem; overflow: hidden; background: var(--bg-card-elevated); border: 1px solid var(--color-border); border-radius: 999px; }
+.lp-cupos__fill { width: calc(var(--lp-cupos-pct, 0) * 1%); height: 100%; background: linear-gradient(90deg, var(--color-java-orange), var(--color-ai-green)); border-radius: inherit; }
+.lp-cupos--js .lp-cupos__fill { transition: width calc(var(--transition-speed) * 4) ease-out; }
+.lp-cupos__message { font-size: 0.875rem; color: var(--color-text-muted); }
+.lp-cupos--casi-lleno .lp-cupos__message { font-weight: 700; color: var(--color-java-orange); }
+.lp-cupos__cta { padding: 0.75rem calc(var(--spacing-base) * 1.5); font-family: var(--font-heading); font-size: 1rem; font-weight: 700; color: var(--bg-espresso); background: var(--color-java-orange); border: 0; border-radius: var(--border-radius); cursor: pointer; transition: transform var(--transition-speed), box-shadow var(--transition-speed); }
+.lp-cupos__cta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px var(--color-java-orange); }
+.lp-cupos__note { font-size: 0.8125rem; color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .lp-cupos--js .lp-cupos__fill, .lp-cupos__cta { transition: none; } .lp-cupos__cta:hover { transform: none; } }
+
 /* ---------- Snippet 2 · Preguntas frecuentes (lp-faq) ---------- */
 .lp-faq { padding: calc(var(--spacing-base) * 3) 0; background: var(--bg-espresso); border-bottom: 1px solid var(--color-border); }
 .lp-faq__inner { max-width: 48rem; margin: 0 auto; padding: 0 var(--spacing-base); }
