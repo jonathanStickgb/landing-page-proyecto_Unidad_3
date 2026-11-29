@@ -19,7 +19,7 @@
      línea (por ejemplo 'https://mariab-api.onrender.com'). Vacía = sin API: el formulario envía
      únicamente a Formspree y el panel de administrador queda deshabilitado. */
 const MARIAB_API_URL_LOCAL = 'http://localhost:3000';
-const MARIAB_API_URL_PRODUCCION = '';
+const MARIAB_API_URL_PRODUCCION = 'https://mariab-api.onrender.com';
 const MARIAB_API_URL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   ? MARIAB_API_URL_LOCAL
   : MARIAB_API_URL_PRODUCCION;
