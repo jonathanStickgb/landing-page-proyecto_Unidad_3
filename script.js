@@ -13,9 +13,16 @@
  * =====================================================================
  */
 
-/* URL de la API MARIAB, sin barra final. Al desplegar la API, cambia SOLO esta línea
-   (por ejemplo 'https://mariab-api.onrender.com'). */
-const MARIAB_API_URL = 'http://localhost:3000';
+/* URL de la API MARIAB, sin barra final. Se elige sola según dónde se abra la página:
+   - En tu computador (localhost / 127.0.0.1) usa la API local.
+   - En el sitio publicado usa MARIAB_API_URL_PRODUCCION. Al desplegar la API, cambia SOLO esa
+     línea (por ejemplo 'https://mariab-api.onrender.com'). Vacía = sin API: el formulario envía
+     únicamente a Formspree y el panel de administrador queda deshabilitado. */
+const MARIAB_API_URL_LOCAL = 'http://localhost:3000';
+const MARIAB_API_URL_PRODUCCION = '';
+const MARIAB_API_URL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  ? MARIAB_API_URL_LOCAL
+  : MARIAB_API_URL_PRODUCCION;
 
 /* ---------- LPModal: ventanas modales ---------- */
 const LPModal = (() => {
@@ -243,8 +250,10 @@ const LPForm = (() => {
   }
 
   // Alterna entre formulario y mensaje de agradecimiento
-  function showThanks(name) {
+  function showThanks(name, ticket) {
     $('thanksName').textContent = name; // textContent: sin riesgo de XSS
+    if ($('thanksTicket')) $('thanksTicket').textContent = ticket || '';
+    $('thanksTicketBox')?.classList.toggle('hidden', !ticket);
     $('formThanks')?.classList.remove('hidden');
     $('attendeeForm')?.classList.add('hidden');
   }
@@ -254,10 +263,10 @@ const LPForm = (() => {
   }
 
   // Usuario convertido: guarda la marca, limpia el borrador y agradece
-  function markConverted(name) {
+  function markConverted(name, ticket) {
     clearDraft();
-    store.set(CONVERTED_KEY, JSON.stringify({ nombre: name, fecha: new Date().toISOString() }));
-    showThanks(name);
+    store.set(CONVERTED_KEY, JSON.stringify({ nombre: name, ticket: ticket || null, fecha: new Date().toISOString() }));
+    showThanks(name, ticket);
   }
 
   function init() {
@@ -275,7 +284,7 @@ const LPForm = (() => {
     restore();
     const converted = store.get(CONVERTED_KEY);
     if (converted) {
-      try { showThanks(JSON.parse(converted).nombre || ''); } catch (e) { store.remove(CONVERTED_KEY); }
+      try { const c = JSON.parse(converted); showThanks(c.nombre || '', c.ticket); } catch (e) { store.remove(CONVERTED_KEY); }
     }
   }
 
@@ -337,6 +346,7 @@ const LPAdmin = (() => {
 
   // Llamada a la API con el token de administrador
   async function api(path, { method = 'GET', body, token = adminToken } = {}) {
+    if (!MARIAB_API_URL) throw new ApiError(0, 'La API aún no está desplegada: el panel de administrador no está disponible en este sitio.');
     const headers = { Authorization: 'Bearer ' + token };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     let res;
@@ -501,8 +511,9 @@ const LPAdmin = (() => {
     // Envío a la API (MariaDB) y a Formspree. Si falla, se conservan los datos del borrador.
     const submitBtn = event.target.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
+    let ticket = null;
     try {
-      await LPForm.send({ nombre: name, correo: email, rol: role, modalidad: attendance, organizacion: org });
+      ticket = await LPForm.send({ nombre: name, correo: email, rol: role, modalidad: attendance, organizacion: org });
     } catch (err) {
       LPForm.setStatus(err.message || 'No pudimos enviar tu registro. Tus datos siguen guardados; inténtalo de nuevo.', true);
       if (submitBtn) submitBtn.disabled = false;
@@ -515,7 +526,7 @@ const LPAdmin = (() => {
 
     // Limpia el borrador, marca al usuario como convertido y muestra el agradecimiento
     event.target.reset();
-    LPForm.markConverted(name);
+    LPForm.markConverted(name, ticket);
   }
 
   /* ---------- Modo administrador ---------- */
