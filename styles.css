@@ -121,6 +121,21 @@ body {
 .lp-legal { background: var(--bg-card); padding: calc(var(--spacing-base) * 2) 0; font-size: 0.8125rem; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); }
 .lp-legal .lp-subtitle { margin-top: 0; }
 
+/* ---------- Snippet 1 · Estadísticas animadas (lp-stats) ---------- */
+.lp-stats { padding: calc(var(--spacing-base) * 3) 0; background: var(--color-bg-alt); border-bottom: 1px solid var(--color-border); }
+.lp-stats__title { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-align: center; color: var(--color-ai-green); margin-bottom: calc(var(--spacing-base) * 1.5); }
+.lp-stats__list { list-style: none; display: grid; gap: var(--spacing-base); grid-template-columns: 1fr; }
+.lp-stats__item { position: relative; display: flex; flex-direction: column; gap: 0.25rem; align-items: center; text-align: center; padding: var(--spacing-base); background: var(--bg-card); border: 1px solid var(--color-border); border-radius: var(--border-radius); transition: border-color var(--transition-speed), transform var(--transition-speed); }
+.lp-stats__item::before { content: ''; position: absolute; top: 0; left: 50%; width: 2.5rem; height: 2px; transform: translateX(-50%); background: var(--color-ai-green); }
+.lp-stats__item:hover { border-color: var(--color-java-orange); transform: translateY(-3px); }
+.lp-stats__number { font-family: var(--font-mono); font-size: clamp(2.25rem, 8vw, 3rem); font-weight: 700; line-height: 1.1; color: var(--color-java-orange); }
+.lp-stats__label { display: flex; flex-direction: column; gap: 0.125rem; font-family: var(--font-heading); font-size: 0.9375rem; font-weight: 600; color: var(--color-text-main); }
+.lp-stats__note { font-size: 0.75rem; font-weight: 400; color: var(--color-text-muted); }
+.lp-stats__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 640px) { .lp-stats__list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .lp-stats__list { grid-template-columns: repeat(4, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .lp-stats__item { transition: none; } .lp-stats__item:hover { transform: none; } }
+
 :focus-visible { outline: 2px solid var(--color-ai-green); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {

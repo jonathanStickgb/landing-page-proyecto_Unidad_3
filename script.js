@@ -664,11 +664,50 @@ const LPAdmin = (() => {
   };
 })();
 
+/* ---------- LPStats (Snippet 1): contadores animados de la franja de estadísticas ---------- */
+const LPStats = (() => {
+  'use strict';
+  const DURATION = 1500; // ms
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animateCounter(el) {
+    const target = Number(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    if (!Number.isFinite(target)) return;
+    const start = performance.now();
+    const step = (now) => {
+      const progress = Math.min((now - start) / DURATION, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cúbico
+      el.textContent = Math.round(target * eased) + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function init() {
+    const section = document.getElementById('estadisticas');
+    if (!section) return;
+    // Sin animación (movimiento reducido o navegador antiguo): el valor final ya está en el HTML
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+    const counters = section.querySelectorAll('.lp-stats__number[data-target]');
+    counters.forEach((el) => { el.textContent = '0' + (el.dataset.suffix || ''); });
+    const observer = new IntersectionObserver((entries, obs) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      counters.forEach(animateCounter);
+      obs.disconnect(); // se activa una sola vez
+    }, { threshold: 0.3 });
+    observer.observe(section);
+  }
+
+  return { init };
+})();
+
 /* ---------- Arranque: un solo punto de entrada y delegación de eventos ---------- */
 (() => {
   'use strict';
   document.addEventListener('DOMContentLoaded', () => {
     LPUi.init();
+    LPStats.init();
     LPForm.init();
     LPAdmin.init();
 
