@@ -45,4 +45,54 @@ Consultas preparadas (sin SQL concatenado), validación con listas cerradas, COR
 2. En `.env` del servidor: `ALLOWED_ORIGINS=https://jonathanstickgb.github.io`.
 3. En `script.js`, al inicio del archivo, escribe la URL pública (HTTPS, sin barra final) en `MARIAB_API_URL_PRODUCCION`. En tu computador (`localhost` o `127.0.0.1`) la página usa sola `MARIAB_API_URL_LOCAL`, así que no hay que cambiarla para desarrollar. Mientras `MARIAB_API_URL_PRODUCCION` esté vacía, el sitio publicado envía el formulario solo a Formspree y el panel de administrador queda deshabilitado.
 
-El panel de administración de la página sigue siendo una demo local: **no pongas el token de administrador en el navegador**. Usa los endpoints `GET/PATCH/DELETE` con Postman o `curl`.
+El panel **Gestión Administrador** de la página usa estos endpoints: pide el `ADMIN_TOKEN` en un modal y lo guarda solo en `sessionStorage` de esa pestaña (se borra al cerrarla). El token **nunca** va escrito en `script.js` ni en el repositorio; compártelo solo por privado. También puedes usar los endpoints `GET/PATCH/DELETE` con Postman o `curl`.
+
+## Despliegue actual (Render + Railway)
+
+Así está publicada la API hoy (noviembre de 2026). Ningún valor secreto se guarda en el repositorio.
+
+### 1. Base de datos en Railway (MySQL 8.4)
+1. Proyecto en Railway con un servicio **MySQL** (crea un volumen persistente).
+2. **Settings → Networking → Public access (TCP Proxy)** hacia el puerto 3306. Es obligatorio porque Render es otro proveedor y no puede usar el host interno `*.railway.internal`. Railway muestra el host y el puerto públicos (`xxxx.proxy.rlwy.net:NNNNN`).
+3. Importa el esquema con el usuario root de Railway (crea la base `mariab`, las 2 tablas y los 3 triggers):
+   ```bash
+   mysql -h <HOST_PUBLICO> -P <PUERTO_PUBLICO> -u root -p < docs/db/schema_MARIAB.sql
+   ```
+   Alternativa sin pegar claves: instala la [Railway CLI](https://docs.railway.com/guides/cli), ejecuta `railway login` y `railway link`, y lanza el cliente con `railway run`, que inyecta `MYSQL_ROOT_PASSWORD`, `RAILWAY_TCP_PROXY_DOMAIN` y `RAILWAY_TCP_PROXY_PORT` solo durante ese comando.
+4. Crea el usuario de la API para conexiones remotas con `docs/db/create_api_user_remoto.sql` (cambia antes la clave por una larga y aleatoria).
+
+### 2. API en Render (Web Service, plan Free)
+| Campo | Valor |
+|---|---|
+| Source | Repositorio público `jonathanStickgb/landing-page-proyecto_Unidad_3`, rama `main` |
+| Root Directory | `api` |
+| Runtime / Build / Start | Node · `npm install` · `npm start` |
+| Región | Virginia (US East), cerca de la base en Railway |
+| Health Check Path | `/api/health` |
+
+Variables de entorno en Render (**Environment**):
+
+| Variable | Valor |
+|---|---|
+| `DB_HOST`, `DB_PORT` | Host y puerto **públicos** del TCP Proxy de Railway |
+| `DB_USER` | `mariab_api` |
+| `DB_PASSWORD` | La clave del usuario `mariab_api` (secreta) |
+| `DB_NAME` | `mariab` |
+| `ALLOWED_ORIGINS` | `https://jonathanstickgb.github.io` (solo el origen, sin ruta ni barra final) |
+| `ADMIN_TOKEN` | Token aleatorio de 20 caracteres o más (secreto) |
+| `TRUST_PROXY` | `true` (Render usa un proxy) |
+| `NODE_VERSION` | `22` |
+
+`PORT` no se define: Render lo asigna solo y la API lo lee de `process.env.PORT`.
+
+### 3. Verificación
+```bash
+curl https://mariab-api.onrender.com/api/health       # {"ok":true}  → la API alcanza la base
+curl -i https://mariab-api.onrender.com/api/attendees  # 401 sin token → la administración está protegida
+```
+Pruebas realizadas el 29/11/2026: `/api/health` responde `{"ok":true}`; el preflight CORS desde `https://jonathanstickgb.github.io` responde `204` y desde otro origen `403`; los registros hechos desde el sitio publicado quedan en `mariab.attendees` con su evento `INSERT` en `attendee_audit_log`.
+
+### Mantenimiento
+- **Plan Free:** el servicio se duerme tras ~15 minutos sin uso; la primera petición tarda ~50 s.
+- **Redesplegar:** el servicio no tiene auto-deploy (repositorio público). Tras cambiar `api/`, usa **Manual Deploy → Deploy latest commit**.
+- **Rotar secretos:** cambia la clave con `ALTER USER 'mariab_api'@'%' IDENTIFIED BY '…';` en Railway y actualiza `DB_PASSWORD` en Render; para el token, cambia `ADMIN_TOKEN` en Render. Render redespliega solo al guardar variables.

@@ -26,6 +26,7 @@
 - [Proceso de desarrollo (metodología de 5 fases)](#-proceso-de-desarrollo-metodología-de-5-fases)
 - [Estructura del proyecto](#-estructura-del-proyecto)
 - [Ejecución local](#-ejecución-local)
+- [Despliegue en producción](#-despliegue-en-producción)
 - [Instrucciones de personalización](#-instrucciones-de-personalización)
 - [Gestión del proyecto](#-gestión-del-proyecto)
 - [Créditos](#-créditos)
@@ -84,6 +85,7 @@
 
 ### Fase 5 — Despliegue y documentación
 - Publicación en **GitHub Pages** desde la rama `main`.
+- Despliegue de la API en **Render** y de la base de datos en **Railway** (ver [Despliegue en producción](#-despliegue-en-producción)).
 - Redacción de este README, actualización del tablero Kanban y cierre de Issues con referencia al commit que los resolvió.
 
 ---
@@ -118,6 +120,40 @@ landing-page-proyecto_Unidad_3/
 3. Abre `index.html` en el navegador, o usa la extensión **Live Server** de Visual Studio Code.
 
 > No requiere instalación ni dependencias: Tailwind y las fuentes se cargan desde CDN.
+
+---
+
+## 🚀 Despliegue en producción
+
+El proyecto funciona en tres servicios gratuitos o de prueba, cada uno con una responsabilidad:
+
+```
+Visitante ──► GitHub Pages (landing estática, HTTPS)
+                 │  fetch POST/GET  (CORS solo desde jonathanstickgb.github.io)
+                 ▼
+              Render · Web Service "mariab-api" (Node.js 22, carpeta api/)
+                 │  mysql2 · usuario mariab_api (permisos mínimos)
+                 ▼
+              Railway · MySQL 8.4 · base "mariab" (acceso público TCP)
+```
+
+| Componente | Servicio | URL / ubicación |
+|---|---|---|
+| Landing page | GitHub Pages (rama `main`) | https://jonathanstickgb.github.io/landing-page-proyecto_Unidad_3/ |
+| API REST | Render, plan Free, región Virginia (US East) | https://mariab-api.onrender.com · salud: [`/api/health`](https://mariab-api.onrender.com/api/health) |
+| Base de datos | Railway, MySQL 8.4 | Base `mariab` creada con `docs/db/schema_MARIAB.sql` |
+
+**Cómo se conectan**
+- `script.js` elige solo la URL de la API: en `localhost` usa `MARIAB_API_URL_LOCAL` y en el sitio publicado usa `MARIAB_API_URL_PRODUCCION` (`https://mariab-api.onrender.com`).
+- La API lee su configuración de **variables de entorno de Render**: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `ALLOWED_ORIGINS`, `ADMIN_TOKEN`, `TRUST_PROXY` y `NODE_VERSION`. Los valores secretos **no están en el repositorio**.
+- La API usa el usuario `mariab_api@'%'` (ver `docs/db/create_api_user_remoto.sql`), que solo puede leer y escribir la tabla `attendees`. La auditoría la escriben los triggers.
+
+**Para tener en cuenta**
+- El plan Free de Render **se duerme tras unos 15 minutos sin uso**: la primera petición puede tardar ~50 segundos. Antes de una demostración, abre `/api/health` para despertarlo.
+- Render despliega desde el repositorio público **sin auto-deploy**: si cambias algo en `api/`, entra al servicio en Render y usa **Manual Deploy → Deploy latest commit**.
+- El panel **Gestión Administrador** pide el `ADMIN_TOKEN` en un modal y lo guarda solo en `sessionStorage` de esa pestaña. Compártelo únicamente por privado.
+
+Guía paso a paso del despliegue: [`api/README.md`](api/README.md#despliegue-actual-render--railway).
 
 ---
 
