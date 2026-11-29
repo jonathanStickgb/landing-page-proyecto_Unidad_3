@@ -101,6 +101,110 @@ Usa **12** de los 15 tokens definidos en la Fase 1 (lista arriba). No contiene n
 
 ---
 
-## Snippet 2 · Preguntas frecuentes (`.lp-faq`) — pendiente
+## Snippet 2 · Preguntas frecuentes (`.lp-faq`)
+
+| Dato | Valor |
+|---|---|
+| Tipo | Interacción (acordeón accesible) |
+| Ubicación | Después de `#testimonios`, antes del aviso legal y de `#gestion-administrador` |
+| Archivos | `index.html` (HTML) · `styles.css` (bloque "Snippet 2") · `script.js` (`LPFaq`) |
+
+### 1. Prompt CREDA (textual)
+
+```text
+CONTEXTO
+Sigo construyendo la landing page del evento "Java & AI Day Boyacá 2026"
+(UPTC Tunja, 4 y 5 de diciembre de 2026, Auditorio Paraninfo San Jerónimo).
+La página ya tiene inicio, razones para asistir (#valor), estadísticas
+(#estadisticas), ponentes, agenda, alianzas, equipo y testimonios. Necesito un
+componente de interacción: una sección de preguntas frecuentes en formato
+acordeón, que irá después de la sección #testimonios y antes de
+#gestion-administrador. Su objetivo es resolver dudas de asistencia y acreditación
+sin que la persona tenga que escribir a nadie.
+
+ROL
+Actúa como ingeniero front-end senior especialista en HTML5, CSS3 y JavaScript
+ES6+ sin frameworks, con experiencia en el patrón de acordeón accesible de WAI-ARIA.
+
+ESTILO VISUAL
+Tema oscuro con estética de editor de código. Fondo de la sección con
+var(--bg-espresso). Cada pregunta es una fila con var(--bg-card), borde de 1px con
+var(--color-border) y radio var(--border-radius); el padding se basa en
+var(--spacing-base). El texto de la pregunta usa var(--font-heading) con
+var(--color-text-main); la respuesta usa var(--color-text-muted). El indicador
+(un "+" que gira a "×" al abrir) y el borde del ítem abierto usan
+var(--color-java-orange); el título pequeño de la sección va en var(--font-mono)
+con var(--color-ai-green). El despliegue de la respuesta se anima con
+var(--transition-speed). No uses ningún color escrito a mano.
+
+DETALLES TÉCNICOS
+- HTML semántico: <section class="lp-faq" id="preguntas-frecuentes"
+  aria-labelledby="preguntas-titulo"> con un título <h2> y una lista de ítems.
+  Cada ítem tiene un <h3> que contiene un <button> (la pregunta) y un <div>
+  (la respuesta) con role="region".
+- Atributos ARIA obligatorios: aria-expanded (true/false) y aria-controls en el
+  botón; id en la respuesta y aria-labelledby apuntando al botón. La respuesta
+  cerrada no debe poder enfocarse ni leerse (hidden o inert).
+- Nombres de clase con la convención lp-[componente]__[elemento]--[modificador]
+  (ej.: lp-faq__item, lp-faq__question, lp-faq__answer, lp-faq__item--open).
+- Mobile-first: una columna de ancho completo, con un ancho máximo de 48rem
+  centrado en pantallas grandes.
+- JavaScript en una IIFE con namespace LPFaq y 'use strict'. Solo UN ítem abierto
+  a la vez (al abrir uno, se cierra el anterior). Usa un único listener por
+  delegación de eventos sobre el contenedor, no uno por botón.
+- Teclado: Enter y Espacio alternan el ítem (comportamiento nativo del <button>);
+  además, las flechas arriba/abajo mueven el foco entre preguntas, y Inicio/Fin
+  van a la primera y a la última.
+- Sin JavaScript, todas las respuestas deben seguir siendo legibles (mejora
+  progresiva). Respeta prefers-reduced-motion (sin animación si está activo).
+- Sin librerías, sin Tailwind, sin CDN, sin variables globales ni onclick inline.
+  La consola debe quedar sin errores ni advertencias.
+
+ACCIÓN
+Genera el acordeón con estas 5 preguntas y respuestas, tomadas de la información
+real de la página (no inventes datos):
+1. ¿Tiene costo asistir? — No. El registro y la acreditación son gratuitos.
+2. ¿Cuándo y dónde se realiza? — El 4 y 5 de diciembre de 2026 en el Auditorio
+   Paraninfo San Jerónimo de la UPTC, en Tunja.
+3. ¿Puedo asistir si no estoy en Tunja? — Sí. Hay modalidad presencial (450 cupos
+   en el Paraninfo) y modalidad streaming en HD.
+4. ¿Recibiré certificado? — Sí. El certificado se entrega en la clausura del evento.
+5. ¿Cómo me acredito? — Con el botón "Registrar Acreditación Gratuita": completas
+   el formulario, aceptas el tratamiento de datos y recibes un número de ticket.
+Entrega tres bloques de código separados y etiquetados (HTML, CSS y JS), sin
+explicaciones largas. Al final, lista los tokens var(--…) que usaste.
+```
+
+### 2. Registro del ciclo AVIA
+
+**A — Analizar (antes de ejecutar).** Revisión del código generado:
+- *Mejora progresiva:* el HTML trae todas las respuestas visibles y `aria-expanded="true"`, coherente con un navegador sin JavaScript. El JS cierra todo al iniciar y añade la clase `lp-faq--js`; solo entonces el CSS pliega las respuestas.
+- *Accesibilidad:* cada botón tiene `aria-expanded` y `aria-controls`; cada respuesta tiene `role="region"` y `aria-labelledby`. Las respuestas cerradas llevan `inert` (no enfocables ni leídas) y `visibility: hidden`.
+- *Animación:* se pliega con `grid-template-rows` (0fr ↔ 1fr) en vez de `max-height`, así no hay que fijar una altura. El contenido interno lleva `overflow: hidden` para que la fila pueda colapsar a 0.
+- *Eventos:* un `click` y un `keydown`, ambos por delegación sobre la lista (no un listener por botón).
+- *Tokens:* el bloque CSS usa **12 tokens** y ningún color escrito a mano.
+
+**V — Verificar (ejecución).**
+- `node --check script.js`: sin errores de sintaxis.
+- Consola de DevTools: **sin errores**.
+- Estado inicial con JS: 5 ítems cerrados (`aria-expanded="false"`, `inert`).
+- Clic: abrir la pregunta 2 → solo la 2 queda abierta; abrir la 4 → la 2 se cierra y queda solo la 4; clic en la 4 de nuevo → todas cerradas; clic fuera de un botón → sin cambios.
+- Teclado: `ArrowDown` mueve el foco 0→1→2; `End` va a la última (4); `ArrowDown` desde la última vuelve a la primera (0); `ArrowUp` desde la primera va a la última (4); `Home` vuelve a la primera.
+- ARIA: los 5 pares botón/respuesta cumplen `aria-controls` ↔ `id`, `aria-labelledby` y `role="region"`.
+- Sin JavaScript (se quita la clase `lp-faq--js`): las 5 respuestas pasan a `visible` con altura 47–69 px. Con JavaScript cerradas: `hidden` y altura 0.
+- Ancho máximo del contenedor: 768 px (= 48 rem). Fondo `rgb(10, 7, 5)` (= `--bg-espresso`).
+- **Limitación:** la animación visual del despliegue no pudo observarse en el navegador integrado usado para la prueba, porque no pinta cuadros. Debe confirmarse a ojo en un navegador normal.
+
+**I — Intervenir.** No hubo errores de código que corregir, por lo que **no se necesitaron prompts de corrección**.
+
+**A — Ajustar el prompt base.** Sin cambios necesarios para este componente.
+
+### 3. Verificación de integración (captura de DevTools)
+> **Pendiente:** captura de la consola (F12 → Console) en un navegador normal, tras cargar la página con el snippet integrado.
+
+### 4. Verificación de sistema (≥ 3 tokens)
+Usa **12** de los 15 tokens definidos en la Fase 1: `--bg-card`, `--bg-espresso`, `--border-radius`, `--color-ai-green`, `--color-border`, `--color-java-orange`, `--color-text-main`, `--color-text-muted`, `--font-heading`, `--font-mono`, `--spacing-base` y `--transition-speed`. No contiene ningún valor de color escrito a mano.
+
+---
 ## Snippet 3 · Barra de cupos (`.lp-cupos`) — pendiente
 ## Snippet 4 · Progreso de lectura y botón "subir" (`.lp-progress`, `.lp-totop`) — pendiente

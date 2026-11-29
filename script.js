@@ -702,12 +702,58 @@ const LPStats = (() => {
   return { init };
 })();
 
+/* ---------- LPFaq (Snippet 2): acordeón accesible de preguntas frecuentes ---------- */
+const LPFaq = (() => {
+  'use strict';
+
+  function setOpen(item, open) {
+    item.classList.toggle('lp-faq__item--open', open);
+    item.querySelector('.lp-faq__question').setAttribute('aria-expanded', String(open));
+    item.querySelector('.lp-faq__answer').inert = !open; // cerrada: no enfocable ni leída
+  }
+
+  function init() {
+    const root = document.getElementById('preguntas-frecuentes');
+    const list = root && root.querySelector('.lp-faq__list');
+    if (!list) return;
+    const items = () => [...list.querySelectorAll('.lp-faq__item')];
+    const buttons = () => [...list.querySelectorAll('.lp-faq__question')];
+
+    items().forEach((item) => setOpen(item, false));
+    root.classList.add('lp-faq--js'); // activa el plegado (sin JS todo queda visible)
+
+    // Un solo listener de clic por delegación: solo un ítem abierto a la vez
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('.lp-faq__question');
+      if (!btn) return;
+      const item = btn.closest('.lp-faq__item');
+      const willOpen = btn.getAttribute('aria-expanded') !== 'true';
+      items().forEach((it) => setOpen(it, it === item && willOpen));
+    });
+
+    // Teclado: flechas, Inicio y Fin mueven el foco entre preguntas (Enter y Espacio son nativos)
+    list.addEventListener('keydown', (e) => {
+      const btn = e.target.closest('.lp-faq__question');
+      if (!btn) return;
+      const all = buttons();
+      const i = all.indexOf(btn);
+      const next = { ArrowDown: (i + 1) % all.length, ArrowUp: (i - 1 + all.length) % all.length, Home: 0, End: all.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      all[next].focus();
+    });
+  }
+
+  return { init };
+})();
+
 /* ---------- Arranque: un solo punto de entrada y delegación de eventos ---------- */
 (() => {
   'use strict';
   document.addEventListener('DOMContentLoaded', () => {
     LPUi.init();
     LPStats.init();
+    LPFaq.init();
     LPForm.init();
     LPAdmin.init();
 
